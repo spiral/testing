@@ -18,6 +18,17 @@ final class TestScopeTest extends TestCase
         Assert::same(Introspector::scopeNames($this->getContainer()), ['root']);
     }
 
+    #[Test]
+    public function testRunScopedWithNameAndBindings(): void
+    {
+        $service = $this->runScoped(static function ($container) {
+            Assert::same(Introspector::scopeNames($container), ['foo', 'root']);
+            return $container->get('test');
+        }, ['test' => \stdClass::class], 'foo');
+
+        Assert::instanceOf($service, \stdClass::class);
+    }
+
     #[TestScope('foo')]
     #[Test]
     public function testScopeFromAttribute(): void
