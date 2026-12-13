@@ -7,6 +7,7 @@ namespace Spiral\Testing;
 use Spiral\Boot\AbstractKernel;
 use Spiral\Boot\EnvironmentInterface;
 use Spiral\Core\Container;
+use Spiral\Core\Scope;
 use Spiral\Testing\Internal\TestCaseLifecycle;
 use Testo\Common\Attribute\AssertMethod;
 use Testo\Lifecycle\AfterTest;
@@ -148,7 +149,7 @@ abstract class TestCase
     }
 
     /**
-     * @param array<string, string|array|callable|object> $bindings
+     * @param array<non-empty-string, callable|non-empty-string|object|list{class-string, non-empty-string}> $bindings
      * @throws \Throwable
      */
     public function runScoped(\Closure $callback, array $bindings = [], ?string $name = null): mixed
@@ -157,7 +158,9 @@ abstract class TestCase
             $bindings[EnvironmentInterface::class] = $this->environment;
         }
 
-        return $this->getContainer()->runScope($bindings, $callback);
+        $scope = $name === null ? $bindings : new Scope($name, $bindings, autowire: false);
+
+        return $this->getContainer()->runScope($scope, $callback);
     }
 
     /**
