@@ -87,6 +87,23 @@ final class FakeHttpRequestTest extends TestCase
     }
 
     #[Test]
+    public function mergedQueryIsWrittenIntoTheUri(): void
+    {
+        $request = $this->http()->createRequest('/resource?page=2&sort=name', 'GET', ['sort' => 'date'], [], []);
+
+        Assert::same($request->getUri()->getQuery(), 'page=2&sort=date');
+    }
+
+    #[Test]
+    public function queryOfTheUriIsKeptWithoutQueryArgument(): void
+    {
+        $request = $this->http()->createRequest('/resource?tags[]=a', 'GET', [], [], []);
+
+        Assert::same($request->getUri()->getQuery(), 'tags%5B%5D=a');
+        Assert::same($request->getQueryParams(), ['tags' => ['a']]);
+    }
+
+    #[Test]
     public function attributesAreAddedToTheRequest(): void
     {
         $request = $this->http()->getWithAttributes('/resource', ['tenant' => 'acme'])->getJsonParsedBody();
