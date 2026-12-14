@@ -8,6 +8,7 @@ require_once __DIR__ . '/vendor/autoload.php';
 return \Spiral\CodeStyle\Builder::create()
     ->include(__DIR__ . '/../../src')
     ->include(__DIR__ . '/../../tests')
+    ->exclude(__DIR__ . '/../../tests/runtime')
     ->include(__FILE__)
     ->cache(__DIR__ . '/../../runtime/php-cs-fixer.cache')
     ->allowRisky(false)
