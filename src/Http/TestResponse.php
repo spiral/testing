@@ -37,8 +37,7 @@ final class TestResponse implements \Stringable
 
         $headerValue = $this->response->getHeaderLine($name);
 
-        /** @psalm-suppress RiskyTruthyFalsyComparison Known bug: an expected value of '' or '0' is not compared */
-        if ($value) {
+        if ($value !== null) {
             Assert::same(
                 $headerValue,
                 $value,
