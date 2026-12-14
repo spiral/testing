@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Spiral\Testing;
 
 use Spiral\Boot\AbstractKernel;
-use Spiral\Boot\EnvironmentInterface;
 use Spiral\Core\Container;
 use Spiral\Core\Scope;
 use Spiral\Testing\Internal\TestCaseLifecycle;
@@ -37,7 +36,6 @@ abstract class TestCase
     /** @var array<non-empty-string, mixed> */
     public const ENV = [];
 
-    private ?EnvironmentInterface $environment = null;
     private ?AppContext $appContext = null;
 
     /**
@@ -149,18 +147,25 @@ abstract class TestCase
     }
 
     /**
-     * @param array<non-empty-string, callable|non-empty-string|object|list{class-string, non-empty-string}> $bindings
+     * Runs the callback in a child container opened with the given scope.
+     *
+     * @template TReturn
+     *
+     * @param \Closure(mixed ...$params): TReturn $callback
+     * @param Scope|array<non-empty-string, callable|non-empty-string|object|list{class-string, non-empty-string}> $scope
+     *        An array is the bindings of an unnamed scope.
+     *
+     * @return TReturn
      * @throws \Throwable
      */
-    public function runScoped(\Closure $callback, array $bindings = [], ?string $name = null): mixed
+    public function runScoped(\Closure $callback, Scope|array $scope = new Scope()): mixed
     {
-        if ($this->environment) {
-            $bindings[EnvironmentInterface::class] = $this->environment;
-        }
+        \is_array($scope) and $scope = new Scope(bindings: $scope);
 
-        $scope = $name === null ? $bindings : new Scope($name, $bindings, autowire: false);
+        /** @var TReturn $result */
+        $result = $this->getContainer()->runScope($scope, $callback);
 
-        return $this->getContainer()->runScope($scope, $callback);
+        return $result;
     }
 
     /**

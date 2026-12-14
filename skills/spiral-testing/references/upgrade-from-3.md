@@ -37,6 +37,7 @@ spiral/testing suite:
 | Overriding `invokeTestMethod()` | An interceptor at `Stage::SCOPED` (`extending.md`) |
 | `MockeryPHPUnitIntegration` | Nothing — Mockery expectations are verified after each test |
 | `PHPUnit\Framework\ExpectationFailedException` in `expectException()` | `Expect::exception(Testo\Assert\State\Assertion\AssertionException::class)` |
+| `runScoped($fn, $bindings, $name)` | `runScoped($fn, $bindings)` or `runScoped($fn, new Scope($name, $bindings))` — a child container, and `$fn` gets autowired arguments; `new Scope(..., autowire: false)` passes the container as before |
 | `<env>` in `phpunit.xml` | `ENV` on the base TestCase, `#[Env]`, or the top of `testo.php` |
 
 `#[Env]`, `#[Config]`, `#[TestScope]` and `#[WithoutExceptionHandling]` keep their names and meaning,
