@@ -4,7 +4,7 @@
 on:
     push:
         branches:
-            - 3.x
+            - 4.x
 
 name: 📦 Create release
 
@@ -23,4 +23,4 @@ jobs:
                   token: ${{ secrets.GITHUB_TOKEN }}
                   config-file: .github/.release-please-config.json
                   manifest-file: .github/.release-please-manifest.json
-                  target-branch: 3.x
+                  target-branch: 4.x
