@@ -206,6 +206,9 @@ class FakeHttp
         );
     }
 
+    /**
+     * @param array<string, mixed> $attributes
+     */
     public function getWithAttributes(string $uri, array $attributes, array $headers = []): TestResponse
     {
         $r = $this->createRequest($uri, 'GET', [], $headers, []);
@@ -288,6 +291,9 @@ class FakeHttp
         );
     }
 
+    /**
+     * @param array|object|StreamInterface $data
+     */
     public function put(
         string $uri,
         $data = [],
@@ -318,6 +324,9 @@ class FakeHttp
         );
     }
 
+    /**
+     * @param array|object|StreamInterface $data
+     */
     public function delete(
         string $uri,
         $data = [],
@@ -417,7 +426,7 @@ class FakeHttp
     {
         $bindings = \array_merge($this->bindings, $bindings);
         if ($this->actor) {
-            $request = $request->withHeader(static::AUTH_TOKEN_HEADER_KEY, \spl_object_hash($this->actor));
+            $request = $request->withHeader(static::AUTH_TOKEN_HEADER_KEY, (string) \spl_object_id($this->actor));
 
             $bindings[ActorProviderInterface::class] = new FakeActorProvider($this->actor);
             $bindings[TokenStorageInterface::class] = new FakeTokenStorage();

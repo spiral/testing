@@ -55,6 +55,9 @@ class File extends UploadedFile
         $this->fakeMimeType = $mimeType;
     }
 
+    /**
+     * @psalm-mutation-free
+     */
     public function getClientMediaType(): ?string
     {
         if ($this->fakeMimeType !== null) {
@@ -64,6 +67,9 @@ class File extends UploadedFile
         return parent::getClientMediaType();
     }
 
+    /**
+     * @psalm-mutation-free
+     */
     public function getSize(): int
     {
         if ($this->fakeSize !== null) {
@@ -78,6 +84,7 @@ class File extends UploadedFile
      */
     protected function tempFilePath(): string
     {
-        return stream_get_meta_data($this->tempFile)['uri'];
+        return stream_get_meta_data($this->tempFile)['uri']
+            ?? throw new \RuntimeException('The temporary file has no path.');
     }
 }
