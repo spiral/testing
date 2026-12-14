@@ -142,6 +142,22 @@ final class FakeQueueTest
     }
 
     #[Covers(FakeQueueManager::class)]
+    public function managerResolvesTheConnectionNamedZero(): void
+    {
+        $container = new Container();
+        $container->bindSingleton(HandlerRegistryInterface::class, $this->registry($this->handler()));
+        $manager = new FakeQueueManager($container, new QueueConfig([
+            'default' => 'memory',
+            'connections' => [
+                'memory' => ['driver' => 'sync'],
+                '0' => ['driver' => 'sync'],
+            ],
+        ]));
+
+        Assert::notSame($manager->getConnection('0'), $manager->getConnection('memory'));
+    }
+
+    #[Covers(FakeQueueManager::class)]
     public function clearAllClearsEveryResolvedConnection(): void
     {
         $manager = $this->manager();

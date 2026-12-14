@@ -23,8 +23,7 @@ class FakeQueueManager implements QueueConnectionProviderInterface
     #[\Override]
     public function getConnection(?string $name = null): FakeQueue
     {
-        /** @psalm-suppress RiskyTruthyFalsyComparison Known bug: '' and '0' fall back to the default connection, QueueManager only does it for null */
-        $name = $name ?: $this->getDefaultDriver();
+        $name ??= $this->getDefaultDriver();
         /** @var mixed $alias */
         $alias = $this->config->getAliases()[$name] ?? $name;
         $name = \is_string($alias) ? $alias : throw new \TypeError(\sprintf('Queue alias [%s] is not a string.', $name));
