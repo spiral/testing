@@ -250,9 +250,9 @@ final class TestResponse implements \Stringable
     {
         $result = [];
         foreach ($header as $line) {
-            $cookie = explode('=', $line);
-            /** @psalm-suppress PossiblyFalseArgument Known bug: a cookie without attributes has no `;`, and substr() throws on false */
-            $result[$cookie[0]] = rawurldecode(substr($cookie[1], 0, strpos($cookie[1], ';')));
+            [$pair] = \explode(';', $line, 2);
+            [$name, $value] = \explode('=', $pair, 2) + [1 => ''];
+            $result[$name] = \rawurldecode($value);
         }
 
         return $result;
