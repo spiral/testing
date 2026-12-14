@@ -29,8 +29,7 @@ trait InteractsWithScaffolder
         ) use ($expected, $expectedFilename): bool {
             Assert::same($data, $expected, 'Generated code is not the same with expected.');
 
-            /** @psalm-suppress RiskyTruthyFalsyComparison Known bug: the expected filename '0' is not checked */
-            if ($expectedFilename) {
+            if ($expectedFilename !== null && $expectedFilename !== '') {
                 $root = $this->getDirectoryByAlias('root');
                 Assert::same(
                     \str_replace($root, '', $filename),
@@ -69,8 +68,7 @@ trait InteractsWithScaffolder
                 Assert::string($data)->contains($expected, 'Generated code does not contain expected string.');
             }
 
-            /** @psalm-suppress RiskyTruthyFalsyComparison Known bug: the expected filename '0' is not checked */
-            if ($expectedFilename) {
+            if ($expectedFilename !== null && $expectedFilename !== '') {
                 $root = $this->getDirectoryByAlias('root');
                 Assert::same(
                     \str_replace($root, '', $filename),
