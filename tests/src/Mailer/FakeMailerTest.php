@@ -24,11 +24,11 @@ final class FakeMailerTest
         $welcome = new WelcomeMessage('Welcome', 'alice@example.com');
         $plain = new Message('Hi', 'bob@example.com');
 
-        $mailer->send($welcome, $plain);
+        $mailer->send($plain, $welcome);
 
-        Assert::same(\array_values($mailer->assertSent(WelcomeMessage::class)), [$welcome]);
+        Assert::same($mailer->assertSent(WelcomeMessage::class), [$welcome]);
         Assert::count($mailer->assertSentTimes(Message::class, 2), 2);
-        $mailer->assertSentTimes(WelcomeMessage::class);
+        Assert::same($mailer->assertSentTimes(WelcomeMessage::class), [$welcome]);
     }
 
     public function callbackNarrowsTheSentMessages(): void

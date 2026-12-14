@@ -100,6 +100,19 @@ final class EventDispatcherTest extends TestCase
     }
 
     #[Test]
+    public function testFilteredEventsAreReturnedAsAList(): void
+    {
+        $dispatcher = new FakeEventDispatcher();
+        $dispatcher->dispatch(new SomeEvent(100));
+        $second = new SomeEvent(200);
+        $dispatcher->dispatch($second);
+
+        $events = $dispatcher->dispatched(SomeEvent::class, static fn(SomeEvent $event): bool => $event->someParam === 200);
+
+        Assert::same($events, [$second]);
+    }
+
+    #[Test]
     public function testAssertListeningSomeEvent(): void
     {
         $this->http->get('/dispatch/some');
