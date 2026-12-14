@@ -63,7 +63,7 @@ trait InteractsWithCore
             $realObject = $this->getContainer()->make($alias, $params);
         }
 
-        /** @psalm-suppress ArgumentTypeCoercion, MixedArgument Known bug: a binding that is not an object throws a TypeError in get_class() instead of failing the assertion */
+        /** @psalm-suppress ArgumentTypeCoercion The caller passes a class name as a plain string */
         Assert::instanceOf(
             $realObject,
             $class,
@@ -71,7 +71,7 @@ trait InteractsWithCore
                 "Container [%s] was found, but binding [%s] does not match [%s].",
                 $alias,
                 $class,
-                get_class($realObject),
+                \get_debug_type($realObject),
             ),
         );
 
@@ -171,11 +171,19 @@ trait InteractsWithCore
         /** @var mixed $currentValue */
         $currentValue = $this->getContainer()->get(EnvironmentInterface::class)->get($key);
 
-        /** @psalm-suppress MixedArgument Known bug: an array or an object without __toString() breaks the message */
+        $format = static fn(mixed $v): string => \is_scalar($v) || $v === null || $v instanceof \Stringable
+            ? (string) $v
+            : \get_debug_type($v);
+
         Assert::same(
             $currentValue,
             $value,
-            \sprintf('Current environment value for key [%s] is [%s], expected [%s].', $key, $currentValue, $value),
+            \sprintf(
+                'Current environment value for key [%s] is [%s], expected [%s].',
+                $key,
+                $format($currentValue),
+                $format($value),
+            ),
         );
     }
 
