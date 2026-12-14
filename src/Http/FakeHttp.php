@@ -29,6 +29,7 @@ use Spiral\Testing\Session\FakeSession;
 
 class FakeHttp
 {
+    /** @var non-empty-string */
     private const AUTH_TOKEN_HEADER_KEY = 'X-Test-Token';
 
     private array $defaultServerVariables = [];
@@ -42,7 +43,7 @@ class FakeHttp
     private array $addedMiddleware = [];
 
     /**
-     * @param \Closure(\Closure $closure, array $bindings): mixed $scope Scope runner
+     * @param \Closure(\Closure(): ResponseInterface $closure, array $bindings): ResponseInterface $scope Scope runner
      */
     public function __construct(
         #[Proxy] private readonly ContainerInterface $container,
@@ -78,6 +79,9 @@ class FakeHttp
         return $this;
     }
 
+    /**
+     * @param string|string[] $value
+     */
     public function withHeader(string $key, $value): self
     {
         $this->defaultHeaders[$key] = $value;
@@ -162,6 +166,7 @@ class FakeHttp
             $this->addedMiddleware = \array_filter($this->addedMiddleware, static fn($m): bool => $m !== $name);
 
             $this->bindings[$name] = new class implements MiddlewareInterface {
+                #[\Override]
                 public function process(
                     ServerRequestInterface $request,
                     RequestHandlerInterface $handler,
@@ -212,6 +217,7 @@ class FakeHttp
     public function getWithAttributes(string $uri, array $attributes, array $headers = []): TestResponse
     {
         $r = $this->createRequest($uri, 'GET', [], $headers, []);
+        /** @var mixed $v */
         foreach ($attributes as $k => $v) {
             $r = $r->withAttribute($k, $v);
         }
@@ -221,6 +227,7 @@ class FakeHttp
 
     /**
      * @param array|object|StreamInterface $data
+     * @param array<UploadedFileInterface> $files
      */
     public function post(
         string $uri,
@@ -242,6 +249,7 @@ class FakeHttp
 
     /**
      * @param array|StreamInterface $data
+     * @param array<UploadedFileInterface> $files
      */
     public function postJson(
         string $uri,
@@ -257,6 +265,7 @@ class FakeHttp
 
     /**
      * @param array|object|StreamInterface $data
+     * @param array<UploadedFileInterface> $files
      */
     public function patch(
         string $uri,
@@ -278,6 +287,7 @@ class FakeHttp
 
     /**
      * @param array|StreamInterface $data
+     * @param array<UploadedFileInterface> $files
      */
     public function patchJson(
         string $uri,
@@ -293,6 +303,7 @@ class FakeHttp
 
     /**
      * @param array|object|StreamInterface $data
+     * @param array<UploadedFileInterface> $files
      */
     public function put(
         string $uri,
@@ -312,6 +323,10 @@ class FakeHttp
         );
     }
 
+    /**
+     * @param array|StreamInterface $data
+     * @param array<UploadedFileInterface> $files
+     */
     public function putJson(
         string $uri,
         $data = [],
@@ -326,6 +341,7 @@ class FakeHttp
 
     /**
      * @param array|object|StreamInterface $data
+     * @param array<UploadedFileInterface> $files
      */
     public function delete(
         string $uri,
@@ -345,6 +361,10 @@ class FakeHttp
         );
     }
 
+    /**
+     * @param array|StreamInterface $data
+     * @param array<UploadedFileInterface> $files
+     */
     public function deleteJson(
         string $uri,
         $data = [],
@@ -357,6 +377,10 @@ class FakeHttp
         );
     }
 
+    /**
+     * @param mixed $data An array or a {@see StreamInterface}, anything else throws.
+     * @param array<UploadedFileInterface> $files
+     */
     public function createJsonRequest(
         string $uri,
         string $method,
@@ -447,6 +471,7 @@ class FakeHttp
             /** @var FactoryInterface $factory */
             $factory = $this->container->get(FactoryInterface::class);
             $pipeline = $factory->make(LazyPipeline::class);
+            /** @psalm-suppress InvalidArgument The docblock of LazyPipeline::withMiddleware() omits the string definitions its signature accepts */
             return $pipeline->withMiddleware(...$this->addedMiddleware)
                 ->withHandler($this->getHttp())
                 ->handle($request);
@@ -465,6 +490,9 @@ class FakeHttp
         }
     }
 
+    /**
+     * @param mixed $data
+     */
     protected function validateRequestData($data): void
     {
         if (!\is_array($data) && !\is_object($data)) {

@@ -39,7 +39,7 @@ abstract class TestCase
     private ?AppContext $appContext = null;
 
     /**
-     * @return array<class-string>|array<class-string, array<non-empty-string, mixed>>
+     * @return array<int, class-string>|array<class-string, array<non-empty-string, mixed>>
      */
     public function defineBootloaders(): array
     {
@@ -127,7 +127,7 @@ abstract class TestCase
 
     /**
      * @param array<non-empty-string,mixed> $env
-     * @return AbstractKernel|TestableKernelInterface
+     * @return AbstractKernel&TestableKernelInterface
      */
     public function makeApp(array $env = [], Container $container = new Container()): AbstractKernel
     {

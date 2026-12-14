@@ -10,6 +10,7 @@ use Testo\Common\Attribute\AssertMethod;
 
 final class TestResponse implements \Stringable
 {
+    /** @var array<string, string> */
     private array $cookies;
 
     public function __construct(
@@ -36,6 +37,7 @@ final class TestResponse implements \Stringable
 
         $headerValue = $this->response->getHeaderLine($name);
 
+        /** @psalm-suppress RiskyTruthyFalsyComparison Known bug: an expected value of '' or '0' is not compared */
         if ($value) {
             Assert::same(
                 $headerValue,
@@ -216,7 +218,7 @@ final class TestResponse implements \Stringable
     }
 
     /**
-     * @return array<non-empty-string, string>
+     * @return array<string, string>
      */
     public function getCookies(): array
     {
@@ -225,22 +227,31 @@ final class TestResponse implements \Stringable
 
     public function getJsonParsedBody(): array
     {
-        return \json_decode(
+        /** @var mixed $body */
+        $body = \json_decode(
             (string) $this->response->getBody(),
             true,
         );
+
+        return \is_array($body) ? $body : throw new \TypeError('The response body is not a JSON array or object.');
     }
 
+    #[\Override]
     public function __toString(): string
     {
         return (string) $this->getOriginalResponse()->getBody();
     }
 
+    /**
+     * @param string[] $header
+     * @return array<string, string>
+     */
     private function fetchCookies(array $header): array
     {
         $result = [];
         foreach ($header as $line) {
             $cookie = explode('=', $line);
+            /** @psalm-suppress PossiblyFalseArgument Known bug: a cookie without attributes has no `;`, and substr() throws on false */
             $result[$cookie[0]] = rawurldecode(substr($cookie[1], 0, strpos($cookie[1], ';')));
         }
 

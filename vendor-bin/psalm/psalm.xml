@@ -4,16 +4,11 @@
        xsi:schemaLocation="https://getpsalm.org/schema/config vendor/vimeo/psalm/config.xsd"
        errorLevel="1"
        resolveFromConfigFile="false"
-       findUnusedBaselineEntry="false"
        findUnusedCode="false"
-       errorBaseline="vendor-bin/psalm/psalm-baseline.xml"
 >
     <issueHandlers>
-        <MissingOverrideAttribute errorLevel="suppress"/>
+        <!-- Making public classes final would break BC for users who extend them -->
         <ClassMustBeFinal errorLevel="suppress"/>
-        <MissingClassConstType errorLevel="suppress"/>
-        <RedundantConditionGivenDocblockType errorLevel="suppress"/>
-        <RedundantCastGivenDocblockType errorLevel="suppress"/>
     </issueHandlers>
     <projectFiles>
         <directory name="src"/>

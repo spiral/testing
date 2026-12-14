@@ -62,6 +62,7 @@ class FakeBucket extends Bucket
         );
     }
 
+    #[\Override]
     public function create(string $pathname, array $config = []): FileInterface
     {
         $file = parent::create($pathname, $config);
@@ -71,6 +72,7 @@ class FakeBucket extends Bucket
         return $file;
     }
 
+    #[\Override]
     public function write(string $pathname, $content, array $config = []): FileInterface
     {
         $file = parent::write($pathname, $content, $config);
@@ -106,6 +108,7 @@ class FakeBucket extends Bucket
         );
     }
 
+    #[\Override]
     public function setVisibility(string $pathname, string $visibility): FileInterface
     {
         $file = parent::setVisibility($pathname, $visibility);
@@ -141,6 +144,10 @@ class FakeBucket extends Bucket
         );
     }
 
+    /**
+     * @psalm-suppress ParamNameMismatch Renaming $pathname would break callers that pass it by name
+     */
+    #[\Override]
     public function copy(
         string $pathname,
         string $destination,
@@ -180,6 +187,10 @@ class FakeBucket extends Bucket
         );
     }
 
+    /**
+     * @psalm-suppress ParamNameMismatch Renaming $pathname would break callers that pass it by name
+     */
+    #[\Override]
     public function move(
         string $pathname,
         string $destination,
@@ -219,6 +230,7 @@ class FakeBucket extends Bucket
         );
     }
 
+    #[\Override]
     public function delete(string $pathname, bool $clean = false): void
     {
         parent::delete($pathname, $clean);
@@ -228,7 +240,7 @@ class FakeBucket extends Bucket
 
     private function filterFiles(array $files, \Closure $callback): array
     {
-        return \array_filter($files, static function (array $data) use ($callback) {
+        return \array_filter($files, static function (array $data) use ($callback): mixed {
             return $callback($data);
         });
     }

@@ -28,6 +28,7 @@ trait InteractsWithConsole
         $output = $this->runCommand($command, $args);
 
         foreach ((array) $strings as $string) {
+            /** @psalm-suppress RedundantConditionGivenDocblockType Assert::string() opens the string assertions; the type check is a side effect */
             Assert::string($output)->contains(
                 $string,
                 \sprintf(
@@ -58,11 +59,12 @@ trait InteractsWithConsole
         $input = new ArrayInput($args);
         $input->setInteractive(false);
         $output = $output ?? new BufferedOutput();
-        /** @psalm-suppress ArgumentTypeCoercion */
+        /** @psalm-suppress ArgumentTypeCoercion The verbosity is a plain int, setVerbosity() takes only the VERBOSITY_* values */
         $output->setVerbosity($verbosityLevel ?? $this->defaultVerbosityLevel);
 
         $this->getConsole()->run($command, $input, $output);
 
+        /** @psalm-suppress PossiblyUndefinedMethod Known bug: an output other than BufferedOutput has no fetch() */
         return $output->fetch();
     }
 

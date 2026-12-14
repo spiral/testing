@@ -17,7 +17,7 @@ interface TestableKernelInterface extends KernelInterface
 
     /**
      * Get registered dispatchers
-     * @return DispatcherInterface[]
+     * @return array<class-string<DispatcherInterface>>
      */
     public function getRegisteredDispatchers(): array;
 

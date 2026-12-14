@@ -15,6 +15,7 @@ trait InteractsWithTranslator
 
     public function withLocale(string $locale): self
     {
+        /** @psalm-suppress UndefinedInterfaceMethod Known bug: setLocale() exists only on Spiral\Translator\Translator, another TranslatorInterface fails here */
         $this->getTranslator()->setLocale($locale);
 
         return $this;

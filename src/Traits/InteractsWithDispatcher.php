@@ -7,6 +7,7 @@ namespace Spiral\Testing\Traits;
 use Spiral\Boot\DispatcherInterface;
 use Spiral\Boot\KernelInterface;
 use Spiral\Core\Container;
+use Spiral\Testing\TestableKernelInterface;
 use Testo\Assert;
 use Testo\Common\Attribute\AssertMethod;
 
@@ -49,10 +50,7 @@ trait InteractsWithDispatcher
         // the app's own binding would resolve it in the parent.
         $this->runScoped(
             static function (Container $container) use ($dispatcher): void {
-                $object = $container->get($dispatcher);
-                \assert($object instanceof DispatcherInterface);
-
-                $object->serve();
+                $container->get($dispatcher)->serve();
             },
             [...$bindings, $dispatcher => $dispatcher],
         );
@@ -88,8 +86,20 @@ trait InteractsWithDispatcher
      */
     public function getRegisteredDispatchers(): array
     {
-        return \array_map(static function ($dispatcher): string {
-            return \is_object($dispatcher) ? $dispatcher::class : $dispatcher;
-        }, $this->getContainer()->get(KernelInterface::class)->getRegisteredDispatchers());
+        /** @var TestableKernelInterface $kernel */
+        $kernel = $this->getContainer()->get(KernelInterface::class);
+
+        return \array_map(
+            /**
+             * TestableKernelInterface used to document instances here, so implementations may still return them.
+             *
+             * @param class-string<DispatcherInterface>|DispatcherInterface $dispatcher
+             * @return class-string<DispatcherInterface>
+             */
+            static function (string|DispatcherInterface $dispatcher): string {
+                return \is_object($dispatcher) ? $dispatcher::class : $dispatcher;
+            },
+            $kernel->getRegisteredDispatchers(),
+        );
     }
 }

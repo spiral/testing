@@ -29,12 +29,7 @@ trait TestableKernel
      */
     public function getRegisteredDispatchers(): array
     {
-        return \array_map(
-            static fn(string|DispatcherInterface $dispatcher): string => \is_object($dispatcher)
-            ? $dispatcher::class
-            : $dispatcher,
-            $this->dispatchers,
-        );
+        return $this->dispatchers;
     }
 
     /**

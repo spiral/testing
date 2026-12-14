@@ -41,7 +41,6 @@ final readonly class AppInterceptor implements TestRunInterceptor
         # Testo shares one instance across the whole case; a TestCase keeps the booted app and
         # the fakes in its properties, so every test gets its own.
         $testCase = $class->newInstance();
-        \assert($testCase instanceof TestCase);
 
         $context = AppContext::attach($testCase, $this->deprecations);
         self::reportOverriddenHooks($class, $this->deprecations);

@@ -20,7 +20,7 @@ trait InteractsWithHttp
     {
         return $this->getContainer()->get(FactoryInterface::class)->make(FakeHttp::class, [
             'fileFactory' => $this->getFileFactory(),
-            'scope' => /** @param array<non-empty-string, callable|non-empty-string|object|list{class-string, non-empty-string}> $bindings */ function (\Closure $closure, array $bindings = []) {
+            'scope' => /** @param array<non-empty-string, callable|non-empty-string|object|list{class-string, non-empty-string}> $bindings */ function (\Closure $closure, array $bindings = []): mixed {
                 return ScopeRunner::run(['http'], $closure, $this->getContainer(), $bindings);
             },
         ]);

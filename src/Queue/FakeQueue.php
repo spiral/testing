@@ -103,7 +103,7 @@ class FakeQueue implements QueueInterface
     #[AssertMethod]
     public function assertPushedOnQueue(string $queue, string $name, ?\Closure $callback = null): array
     {
-        return $this->assertPushed($name, static function (array $data) use ($queue, $callback) {
+        return $this->assertPushed($name, /** @param TJob $data */ static function (array $data) use ($queue, $callback): mixed {
             if ($data['options']->getQueue() !== $queue) {
                 return false;
             }
@@ -112,6 +112,7 @@ class FakeQueue implements QueueInterface
         });
     }
 
+    #[\Override]
     public function push(string $name, mixed $payload = [], ?OptionsInterface $options = null): string
     {
         $this->jobs[$name][] = [

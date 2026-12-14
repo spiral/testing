@@ -11,6 +11,7 @@ use Testo\Common\Attribute\AssertMethod;
 
 class FakeMailer implements MailerInterface
 {
+    /** @var list<MessageInterface> */
     private array $messages = [];
 
     /**
@@ -82,6 +83,7 @@ class FakeMailer implements MailerInterface
         );
     }
 
+    #[\Override]
     public function send(MessageInterface ...$message): void
     {
         foreach ($message as $msg) {
@@ -94,6 +96,9 @@ class FakeMailer implements MailerInterface
         $this->messages = [];
     }
 
+    /**
+     * @return MessageInterface[]
+     */
     private function filterMessages(string $type, ?\Closure $callback = null): array
     {
         $messages = \array_filter($this->messages, static function (MessageInterface $msg) use ($type): bool {

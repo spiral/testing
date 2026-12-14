@@ -24,22 +24,32 @@ trait InteractsWithViews
         );
     }
 
+    /**
+     * @param non-empty-string[]|non-empty-string $strings
+     * @psalm-suppress InvalidParamDefault Known bug: the default '' is an empty needle, which Testo rejects
+     */
     #[AssertMethod]
     public function assertViewContains(string $path, array $data = [], array|string $strings = ''): void
     {
         $result = $this->getViews()->render($path, $data);
 
         foreach ((array) $strings as $string) {
+            /** @psalm-suppress RedundantConditionGivenDocblockType Assert::string() opens the string assertions; the type check is a side effect */
             Assert::string($result)->contains($string);
         }
     }
 
+    /**
+     * @param non-empty-string[]|non-empty-string $strings
+     * @psalm-suppress InvalidParamDefault Known bug: the default '' is an empty needle, which Testo rejects
+     */
     #[AssertMethod]
     public function assertViewNotContains(string $path, array $data = [], array|string $strings = ''): void
     {
         $result = $this->getViews()->render($path, $data);
 
         foreach ((array) $strings as $string) {
+            /** @psalm-suppress RedundantConditionGivenDocblockType Assert::string() opens the string assertions; the type check is a side effect */
             Assert::string($result)->notContains($string);
         }
     }

@@ -25,6 +25,7 @@ trait InteractsWithConfig
     {
         $config = $this->getConfig($name);
 
+        /** @var mixed $fragment */
         foreach ($data as $key => $fragment) {
             Assert::same($config[$key], $fragment);
         }
@@ -54,8 +55,10 @@ trait InteractsWithConfig
     #[AssertMethod]
     public function updateConfig(string $key, mixed $data): void
     {
+        /** @psalm-suppress PossiblyUndefinedArrayOffset Known bug: a key without a dot has no path part and fails with a warning */
         [$config, $key] = explode('.', $key, 2);
 
+        /** @psalm-suppress UndefinedInterfaceMethod Known bug: modify() lives on ConfiguratorInterface, this relies on ConfigsInterface resolving to ConfigManager */
         $this->getConfigs()->modify($config, new Set($key, $data));
     }
 }
