@@ -25,7 +25,7 @@ trait InteractsWithConsole
         array|string $strings = [],
         ?int $verbosityLevel = null,
     ): void {
-        $output = $this->runCommand($command, $args);
+        $output = $this->runCommand($command, $args, verbosityLevel: $verbosityLevel);
 
         foreach ((array) $strings as $string) {
             /** @psalm-suppress RedundantConditionGivenDocblockType Assert::string() opens the string assertions; the type check is a side effect */
