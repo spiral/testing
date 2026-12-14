@@ -6,6 +6,8 @@ use Spiral\Testing\SpiralTestingPlugin;
 use Testo\Application\Config\ApplicationConfig;
 use Testo\Application\Config\FinderConfig;
 use Testo\Application\Config\SuiteConfig;
+use Testo\Codecov\CodecovPlugin;
+use Testo\Codecov\Report\CloverReport;
 
 \getenv('DEBUG') === false and \putenv('DEBUG=true') and $_ENV['DEBUG'] = 'true';
 
@@ -22,5 +24,8 @@ return new ApplicationConfig(
             location: new FinderConfig(include: ['tests/Acceptance'], exclude: ['tests/Acceptance/Fixture']),
         ),
     ],
-    plugins: [new SpiralTestingPlugin()],
+    plugins: [
+        new SpiralTestingPlugin(),
+        new CodecovPlugin(reports: [new CloverReport(__DIR__ . '/runtime/clover.xml', 'spiral/testing')]),
+    ],
 );

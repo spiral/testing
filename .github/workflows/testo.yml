@@ -21,3 +21,8 @@ jobs:
         ['ubuntu-latest']
       dependencies: >-
         ['lowest', 'highest']
+      codecov: true
+      codecov-php: '8.5'
+      codecov-dependencies: highest
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
