@@ -9,7 +9,6 @@ use Spiral\Testing\Http\FileFactory;
 use Testo\Assert;
 use Testo\Codecov\Covers;
 use Testo\Core\Exception\SkipTest;
-use Testo\Skip;
 use Testo\Test;
 
 #[Test]
@@ -71,7 +70,6 @@ final class FileFactoryTest
         Assert::same(\getimagesizefromstring((string) $file->getStream())['mime'], 'image/jpeg');
     }
 
-    #[Skip('FileFactory::createImage() checks the extension before lowercasing it, so `.PNG` is encoded as JPEG')]
     public function imageExtensionIsCaseInsensitive(): void
     {
         \function_exists('imagecreatetruecolor') or throw new SkipTest('ext-gd is not loaded.');
