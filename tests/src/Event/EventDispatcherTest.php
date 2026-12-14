@@ -28,10 +28,11 @@ final class EventDispatcherTest extends TestCase
     public function testWithoutDispatcher(): void
     {
         $dispatcher = new FakeEventDispatcher();
+        $event = new \stdClass();
 
-        $event = $dispatcher->dispatch(new \stdClass());
+        $result = $dispatcher->dispatch($event);
 
-        Assert::null($event);
+        Assert::same($result, $event);
     }
 
     #[Test]
