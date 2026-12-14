@@ -86,6 +86,7 @@
     },
     "autoload-dev": {
         "psr-4": {
+            "Spiral\\Testing\\Tests\\Acceptance\\": "tests/Acceptance",
             "Spiral\\Testing\\Tests\\App\\": "tests/app",
             "Spiral\\Testing\\Tests\\": "tests/src"
         }

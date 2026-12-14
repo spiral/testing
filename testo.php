@@ -16,6 +16,11 @@ return new ApplicationConfig(
             name: 'Tests',
             location: new FinderConfig(include: ['tests/src']),
         ),
+        new SuiteConfig(
+            name: 'Acceptance',
+            # The fixture project is run by the acceptance tests through its own testo.php.
+            location: new FinderConfig(include: ['tests/Acceptance'], exclude: ['tests/Acceptance/Fixture']),
+        ),
     ],
     plugins: [new SpiralTestingPlugin()],
 );
