@@ -9,6 +9,8 @@ use Spiral\Boot\Environment;
 use Spiral\Boot\EnvironmentInterface;
 use Spiral\Core\Container;
 use Spiral\Core\ContainerScope;
+use Spiral\Exceptions\ExceptionHandler;
+use Spiral\Exceptions\ExceptionHandlerInterface;
 use Spiral\Testing\Internal\Deprecations;
 use Testo\Core\Context\TestInfo;
 
@@ -148,8 +150,20 @@ final class AppContext
             $app->getContainer()->invoke($callback);
         }
 
+        # run() hands a boot exception to the kernel's handler and returns null; the reporter keeps
+        # it so the test fails with it instead of running on a half-booted app.
+        $failure = null;
+        $handler = $app->getContainer()->get(ExceptionHandlerInterface::class);
+        $handler instanceof ExceptionHandler and $handler->addReporter(
+            static function (\Throwable $e) use (&$failure): void {
+                $failure ??= $e;
+            },
+        );
+
         $app->booting(...$this->beforeBooting);
-        $app->run($environment);
+        $app->run($environment) !== null or throw $failure ?? new \RuntimeException(
+            'The application under test failed to boot, see the output of its exception handler.',
+        );
 
         foreach ($this->afterBoot as $callback) {
             $app->getContainer()->invoke($callback);

@@ -8,7 +8,6 @@ use Spiral\Testing\Tests\Acceptance\Support\TestoRun;
 use Testo\Assert;
 use Testo\Lifecycle\AfterTest;
 use Testo\Lifecycle\BeforeTest;
-use Testo\Skip;
 use Testo\Test;
 
 /**
@@ -58,7 +57,6 @@ final class SuiteRunTest
         Assert::string($report['failures'][1]['message'])->contains('was not pushed');
     }
 
-    #[Skip('a failed boot lets the test pass, see https://github.com/spiral/testing/issues/115')]
     public function bootFailureErrorsOnlyThatTest(): void
     {
         $run = TestoRun::suite('BootFailure', $this->workDir, '--json');
