@@ -25,7 +25,7 @@ trait InteractsWithConsole
         array|string $strings = [],
         ?int $verbosityLevel = null,
     ): void {
-        $output = $this->runCommand($command, $args);
+        $output = $this->runCommand($command, $args, verbosityLevel: $verbosityLevel);
 
         foreach ((array) $strings as $string) {
             /** @psalm-suppress RedundantConditionGivenDocblockType Assert::string() opens the string assertions; the type check is a side effect */
@@ -50,6 +50,9 @@ trait InteractsWithConsole
         );
     }
 
+    /**
+     * @return string The command output; empty when the given `$output` does not buffer it.
+     */
     final public function runCommand(
         string $command,
         array $args = [],
@@ -64,8 +67,7 @@ trait InteractsWithConsole
 
         $this->getConsole()->run($command, $input, $output);
 
-        /** @psalm-suppress PossiblyUndefinedMethod Known bug: an output other than BufferedOutput has no fetch() */
-        return $output->fetch();
+        return $output instanceof BufferedOutput ? $output->fetch() : '';
     }
 
     final public function getConsole(): Console
