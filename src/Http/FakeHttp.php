@@ -432,11 +432,12 @@ class FakeHttp
             $this->defaultServerVariables,
         );
 
-        if ($request->getUri()->getQuery() !== '') {
-            $uriQuery = [];
-            \parse_str($request->getUri()->getQuery(), $uriQuery);
-            $query = \array_merge($uriQuery, $query);
+        $uriQuery = [];
+        \parse_str($request->getUri()->getQuery(), $uriQuery);
+        if ($query === []) {
+            $query = $uriQuery;
         } else {
+            $query = \array_merge($uriQuery, $query);
             $request = $request->withUri($request->getUri()->withQuery(\http_build_query($query)));
         }
 
