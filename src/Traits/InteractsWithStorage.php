@@ -12,6 +12,10 @@ use Spiral\Testing\Storage\FakeBucketFactory;
 
 trait InteractsWithStorage
 {
+    /**
+     * Replaces configured buckets with fakes using Spiral\Storage\Storage::add() with $overwrite = true.
+     * StorageInterface alone does not provide this operation.
+     */
     public function fakeStorage(): StorageInterface
     {
         $factory = new FakeBucketFactory(
