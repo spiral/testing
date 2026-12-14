@@ -54,8 +54,7 @@ trait InteractsWithFileSystem
     {
         $dir = $this->getDirectories()->get($name);
 
-        /** @psalm-suppress RiskyTruthyFalsyComparison Known bug: the path '0' is dropped */
-        if ($path) {
+        if ($path !== null && $path !== '') {
             return $dir . ltrim($path, '/');
         }
 

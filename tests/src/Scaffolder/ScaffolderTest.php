@@ -8,6 +8,7 @@ use Spiral\Files\FilesInterface;
 use Spiral\Testing\Tests\TestCase;
 use Symfony\Component\Console\Exception\RuntimeException;
 use Testo\Assert;
+use Testo\Assert\State\Assertion\AssertionException;
 use Testo\Expect;
 use Testo\Test;
 
@@ -67,6 +68,19 @@ PHP,
                 'namespace App\Command;',
             ],
             expectedFilename: 'app/src/TestCommand.php',
+        );
+    }
+
+    #[Test]
+    public function testExpectedFilenameZeroIsCompared(): void
+    {
+        Expect::exception(AssertionException::class)->withMessageContaining('Generated filename is not the same');
+
+        $this->assertScaffolderCommandContains(
+            'create:command',
+            ['name' => 'TestCommand'],
+            expectedStrings: ['final class TestCommand'],
+            expectedFilename: '0',
         );
     }
 
