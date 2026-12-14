@@ -3,7 +3,7 @@
 on:  # yamllint disable-line rule:truthy
   push:
     branches:
-      - '4.x'
+      - '**'
 
 name: Fix Code Style
 
