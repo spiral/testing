@@ -156,12 +156,8 @@ trait InteractsWithCore
     {
         $current = $this->getContainer()->get(EnvironmentInterface::class)->getAll();
 
-        $this->environment = new Environment(
-            array_merge($current, $env),
-        );
-
         $this->getContainer()->removeBinding(EnvironmentInterface::class);
-        $this->getContainer()->bind(EnvironmentInterface::class, $this->environment);
+        $this->getContainer()->bind(EnvironmentInterface::class, new Environment(\array_merge($current, $env)));
 
         return $this;
     }

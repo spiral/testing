@@ -76,6 +76,38 @@ final class InteractsWithDispatcherTest extends TestCase
     }
 
     #[Test]
+    public function testServeDispatcherWithScopeBindings(): void
+    {
+        $served = new \ArrayObject();
+        $dispatcher = new class($served) implements DispatcherInterface {
+            public function __construct(
+                private readonly \ArrayObject $served,
+            ) {}
+
+            public function canServe(): bool
+            {
+                return true;
+            }
+
+            public function serve(): void
+            {
+                $this->served->append($this->served);
+            }
+        };
+        $this->getContainer()->bindSingleton($dispatcher::class, $dispatcher);
+
+        $ref = new \ReflectionProperty($this->getApp(), 'dispatchers');
+        $ref->setValue($this->getApp(), [$dispatcher::class]);
+
+        $scoped = new \ArrayObject();
+        $this->serveDispatcher($dispatcher::class, [\ArrayObject::class => $scoped]);
+
+        Assert::count($served, 0);
+        Assert::count($scoped, 1);
+        Assert::true($this->getContainer()->get($dispatcher::class) === $dispatcher);
+    }
+
+    #[Test]
     public function testGetRegisteredDispatchers(): void
     {
         $dispatcherA = \Mockery::mock(DispatcherInterface::class)->shouldIgnoreMissing();

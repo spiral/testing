@@ -6,6 +6,7 @@ namespace Spiral\Testing\Traits;
 
 use Spiral\Boot\DispatcherInterface;
 use Spiral\Boot\KernelInterface;
+use Spiral\Core\Container;
 use Testo\Assert;
 use Testo\Common\Attribute\AssertMethod;
 
@@ -37,20 +38,24 @@ trait InteractsWithDispatcher
 
     /**
      * @param class-string<DispatcherInterface> $dispatcher
+     * @param array<non-empty-string, callable|non-empty-string|object|list{class-string, non-empty-string}> $bindings Bindings of the child scope the dispatcher is served in.
      */
     #[AssertMethod]
     public function serveDispatcher(string $dispatcher, array $bindings = []): void
     {
         $this->assertDispatcherRegistered($dispatcher);
 
-        $this->runScoped(function () use ($dispatcher) {
-            $this->getContainer()->removeBinding($dispatcher);
+        // Bound to itself so the dispatcher is built in the child scope, where the bindings live;
+        // the app's own binding would resolve it in the parent.
+        $this->runScoped(
+            static function (Container $container) use ($dispatcher): void {
+                $object = $container->get($dispatcher);
+                \assert($object instanceof DispatcherInterface);
 
-            /** @var DispatcherInterface $object */
-            $object = $this->getContainer()->get($dispatcher);
-
-            $object->serve();
-        }, $bindings);
+                $object->serve();
+            },
+            [...$bindings, $dispatcher => $dispatcher],
+        );
     }
 
     /**

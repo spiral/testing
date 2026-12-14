@@ -66,8 +66,11 @@ A scope the container is already in is skipped. A method attribute replaces the 
 The `#[BeforeTest]` / `#[AfterTest]` hooks run inside the scopes too, so a hook reaches scoped services
 the same way the test does; `$this->getContainer()` returns the innermost scope.
 
-For one block of a test, `$this->runScoped(fn(Container $c) => ..., bindings: [...])` enters a scope
-right there.
+For one block of a test, `$this->runScoped(fn(Clock $clock) => ..., new Scope('http', [...]))` (a
+`Spiral\Core\Scope`, or just the bindings array for an unnamed one) runs it in a child container and
+returns what the callback returns. The callback
+arguments are autowired; `new Scope(..., autowire: false)` passes the container instead. The bindings
+are gone once the callback returns.
 
 ## Exception handling
 
