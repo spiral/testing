@@ -102,7 +102,7 @@ final class TestResponse implements \Stringable
         $this->assertStatus($status);
 
         Assert::blank(
-            $this->response->getBody()->getContents(),
+            (string) $this->response->getBody(),
             'Response content should be empty.',
         );
 
