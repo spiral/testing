@@ -25,9 +25,6 @@ class FakeEventDispatcher implements EventDispatcherInterface
         private readonly ?ListenerProviderInterface $listenerProvider = null,
     ) {}
 
-    /**
-     * @psalm-suppress InvalidNullableReturnType Known bug: returns null without an inner dispatcher, PSR-14 expects the event
-     */
     #[\Override]
     public function dispatch(object $event): ?object
     {
@@ -39,8 +36,7 @@ class FakeEventDispatcher implements EventDispatcherInterface
             $this->dispatchedEvents[$event::class][] = $event;
         }
 
-        /** @psalm-suppress NullableReturnStatement Known bug, see the method docblock */
-        return $this->eventDispatcher?->dispatch($event);
+        return $this->eventDispatcher === null ? $event : $this->eventDispatcher->dispatch($event);
     }
 
     /**
