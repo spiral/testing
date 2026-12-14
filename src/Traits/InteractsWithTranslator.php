@@ -14,12 +14,12 @@ trait InteractsWithTranslator
     }
 
     /**
-     * Switches the locale using Spiral\Translator\Translator::setLocale().
-     * TranslatorInterface alone does not provide this method.
+     * The bound translator must have setLocale($locale), as Spiral\Translator\Translator does.
+     * TranslatorInterface does not declare it.
      */
     public function withLocale(string $locale): self
     {
-        /** @psalm-suppress UndefinedInterfaceMethod Known bug: setLocale() exists only on Spiral\Translator\Translator, another TranslatorInterface fails here */
+        /** @psalm-suppress UndefinedInterfaceMethod setLocale() is required from the bound translator, see the method docblock */
         $this->getTranslator()->setLocale($locale);
 
         return $this;
