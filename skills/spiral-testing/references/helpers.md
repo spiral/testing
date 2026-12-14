@@ -96,10 +96,15 @@ checks the queue name from the options.
 plus `assertExists()`, `assertDeleted()`, `assertMoved()`, `assertCopied()`, `assertVisibilityChanged()`
 and their negations.
 
+If you bind your own `StorageInterface`, make sure it supports replacing an existing bucket.
+`fakeStorage()` calls `add($name, $bucket, true)` as implemented by Spiral's `Storage`.
+Even `MutableStorageInterface` only declares the two-argument form of `add()`.
+
 ## The rest
 
 - Views: `assertViewSame()`, `assertViewContains()`, `assertViewNotContains()`.
-- Translator: `withLocale('de')`, `getTranslator()`.
+- Translator: `withLocale('de')`, `getTranslator()`. If you bind a custom `TranslatorInterface`,
+  `withLocale()` also needs `setLocale($locale)`, which Spiral's `Translator` provides.
 - Scaffolder: `assertScaffolderCommandSame()` / `assertScaffolderCommandContains()` run a generator
   command without writing files and compare what it would write.
 - Dispatchers: `assertDispatcherRegistered()`, `assertDispatcherCanBeServed()`, `serveDispatcher()`.
