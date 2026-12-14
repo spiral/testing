@@ -58,7 +58,7 @@ final class SuiteRunTest
         Assert::string($report['failures'][1]['message'])->contains('was not pushed');
     }
 
-    #[Skip('bug: AppContext::boot() in src/AppContext.php ignores the null AbstractKernel::run() returns on a boot failure, so the test runs against a half-booted app')]
+    #[Skip('a failed boot lets the test pass, see https://github.com/spiral/testing/issues/115')]
     public function bootFailureErrorsOnlyThatTest(): void
     {
         $run = TestoRun::suite('BootFailure', $this->workDir, '--json');
