@@ -55,10 +55,9 @@ trait InteractsWithConfig
     #[AssertMethod]
     public function updateConfig(string $key, mixed $data): void
     {
-        /** @psalm-suppress PossiblyUndefinedArrayOffset Known bug: a key without a dot has no path part and fails with a warning */
-        [$config, $key] = explode('.', $key, 2);
+        # A key without a path replaces the whole config, as #[Config] does.
+        [$config, $key] = \explode('.', $key, 2) + [1 => ''];
 
-        /** @psalm-suppress UndefinedInterfaceMethod Known bug: modify() lives on ConfiguratorInterface, this relies on ConfigsInterface resolving to ConfigManager */
-        $this->getConfigs()->modify($config, new Set($key, $data));
+        $this->getConfigurator()->modify($config, new Set($key, $data));
     }
 }
