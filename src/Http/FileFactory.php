@@ -44,15 +44,14 @@ final class FileFactory
     public function createImage(string $filename, int $width = 50, int $height = 50): File
     {
         $tmpFile = $this->createTempFile();
-        $extension = pathinfo($filename, PATHINFO_EXTENSION);
-
-        ob_start();
-
-        $extension = in_array($extension, ['jpeg', 'png', 'gif', 'webp', 'wbmp', 'bmp'])
-            ? strtolower($extension)
+        $extension = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+        $extension = in_array($extension, ['jpeg', 'png', 'gif', 'webp', 'wbmp', 'bmp'], true)
+            ? $extension
             : 'jpeg';
 
-        $image = \imagecreatetruecolor($width, $height);
+        $image = \imagecreatetruecolor($width, $height) ?: throw new \RuntimeException('Unable to create an image.');
+
+        ob_start();
 
         call_user_func("image{$extension}", $image);
 
