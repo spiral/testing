@@ -110,8 +110,7 @@ class FakeSessionSection implements SessionSectionInterface
     #[\Override]
     public function delete(string $name): void
     {
-        /** @psalm-suppress MixedArrayAccess Known bug: the section data is keyed by item, not by section name, so nothing is removed */
-        unset($this->data[$this->name][$name]);
+        unset($this->data[$name]);
     }
 
     #[\Override]
