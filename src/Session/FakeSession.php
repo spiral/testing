@@ -18,8 +18,7 @@ final class FakeSession implements SessionInterface
         private readonly int $lifetime = 3600,
         ?string $id = null,
     ) {
-        /** @psalm-suppress RiskyTruthyFalsyComparison Known bug: the session ID '0' counts as absent */
-        if (! empty($id) && $this->validID($id)) {
+        if ($id !== null && $this->validID($id)) {
             $this->id = $id;
         }
     }
@@ -37,14 +36,12 @@ final class FakeSession implements SessionInterface
             return;
         }
 
-        /** @psalm-suppress RiskyTruthyFalsyComparison Known bug: the session ID '0' counts as absent */
-        if (empty($this->id)) {
+        if ($this->id === null) {
             //Sign newly created session
             $this->data['_CLIENT_SIGNATURE'] = $this->clientSignature;
             $this->data['_CREATED'] = time();
+            $this->id = 'session-' . time();
         }
-
-        $this->id = 'session-' . time();
 
         $this->started = true;
     }
@@ -126,6 +123,6 @@ final class FakeSession implements SessionInterface
      */
     private function validID(string $id): bool
     {
-        return preg_match('/^[-,a-zA-Z0-9]{1,128}$/', $id) !== false;
+        return preg_match('/^[-,a-zA-Z0-9]{1,128}$/', $id) === 1;
     }
 }
