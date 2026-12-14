@@ -17,7 +17,7 @@ final class FileFactory
             $file->setSize($kilobytes);
         }
 
-        if ($mimeType) {
+        if ($mimeType !== null && $mimeType !== '') {
             $file->setMimeType($mimeType);
         }
 
@@ -34,7 +34,7 @@ final class FileFactory
 
         $file = new File($filename, $tmpFile);
 
-        if ($mimeType) {
+        if ($mimeType !== null && $mimeType !== '') {
             $file->setMimeType($mimeType);
         }
 

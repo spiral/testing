@@ -7,6 +7,11 @@ namespace Spiral\Testing\Http;
 use Nyholm\Psr7\UploadedFile;
 use Symfony\Component\Mime\MimeTypes;
 
+/**
+ * Nyholm marks UploadedFile `@final`; dropping the inheritance would break code that expects one.
+ *
+ * @psalm-suppress InvalidExtendClass, MethodSignatureMismatch, ConstructorSignatureMismatch, MoreSpecificImplementedParamType, ParamNameMismatch, ImplementedParamTypeMismatch
+ */
 class File extends UploadedFile
 {
     /**
@@ -58,6 +63,7 @@ class File extends UploadedFile
     /**
      * @psalm-mutation-free
      */
+    #[\Override]
     public function getClientMediaType(): ?string
     {
         if ($this->fakeMimeType !== null) {
@@ -70,6 +76,7 @@ class File extends UploadedFile
     /**
      * @psalm-mutation-free
      */
+    #[\Override]
     public function getSize(): int
     {
         if ($this->fakeSize !== null) {

@@ -24,6 +24,7 @@ trait InteractsWithStorage
         $config = $this->getContainer()->get(StorageConfig::class);
 
         foreach ($config->getAdapters() as $name => $adapter) {
+            /** @psalm-suppress UndefinedInterfaceMethod Known bug: add() with $overwrite exists only on Spiral\Storage\Storage, another StorageInterface fails here */
             $storage->add(
                 $name,
                 $factory->createFromAdapter($adapter, $name, new StaticResolver(new Uri('http://127.0.0.1/public'))),

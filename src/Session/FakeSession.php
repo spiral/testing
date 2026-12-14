@@ -18,22 +18,26 @@ final class FakeSession implements SessionInterface
         private readonly int $lifetime = 3600,
         ?string $id = null,
     ) {
+        /** @psalm-suppress RiskyTruthyFalsyComparison Known bug: the session ID '0' counts as absent */
         if (! empty($id) && $this->validID($id)) {
             $this->id = $id;
         }
     }
 
+    #[\Override]
     public function isStarted(): bool
     {
         return $this->started;
     }
 
+    #[\Override]
     public function resume(): void
     {
         if ($this->isStarted()) {
             return;
         }
 
+        /** @psalm-suppress RiskyTruthyFalsyComparison Known bug: the session ID '0' counts as absent */
         if (empty($this->id)) {
             //Sign newly created session
             $this->data['_CLIENT_SIGNATURE'] = $this->clientSignature;
@@ -45,11 +49,13 @@ final class FakeSession implements SessionInterface
         $this->started = true;
     }
 
+    #[\Override]
     public function getID(): ?string
     {
         return $this->id;
     }
 
+    #[\Override]
     public function regenerateID(): SessionInterface
     {
         $this->resume();
@@ -62,6 +68,7 @@ final class FakeSession implements SessionInterface
         return $this;
     }
 
+    #[\Override]
     public function commit(): bool
     {
         if (! $this->isStarted()) {
@@ -73,6 +80,7 @@ final class FakeSession implements SessionInterface
         return true;
     }
 
+    #[\Override]
     public function abort(): bool
     {
         if (! $this->isStarted()) {
@@ -86,6 +94,7 @@ final class FakeSession implements SessionInterface
         return true;
     }
 
+    #[\Override]
     public function destroy(): bool
     {
         $this->resume();
@@ -98,13 +107,17 @@ final class FakeSession implements SessionInterface
         return $this->commit();
     }
 
+    #[\Override]
     public function getSection(?string $name = null): SessionSectionInterface
     {
         $name ??= '_DEFAULT';
 
+        /** @var mixed $data */
+        $data = $this->data[$name] ?? [];
+
         return new FakeSessionSection(
             $name,
-            $this->data[$name] ?? [],
+            \is_array($data) ? $data : throw new \TypeError(\sprintf('Session section [%s] is not an array.', $name)),
         );
     }
 

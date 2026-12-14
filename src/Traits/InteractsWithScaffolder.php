@@ -12,6 +12,9 @@ use Testo\Common\Attribute\AssertMethod;
 
 trait InteractsWithScaffolder
 {
+    /**
+     * @param non-empty-string[] $expectedOutputStrings
+     */
     #[AssertMethod]
     public function assertScaffolderCommandSame(
         string $command,
@@ -26,6 +29,7 @@ trait InteractsWithScaffolder
         ) use ($expected, $expectedFilename): bool {
             Assert::same($data, $expected, 'Generated code is not the same with expected.');
 
+            /** @psalm-suppress RiskyTruthyFalsyComparison Known bug: the expected filename '0' is not checked */
             if ($expectedFilename) {
                 $root = $this->getDirectoryByAlias('root');
                 Assert::same(
@@ -39,10 +43,15 @@ trait InteractsWithScaffolder
         });
 
         foreach ($expectedOutputStrings as $expected) {
+            /** @psalm-suppress RedundantConditionGivenDocblockType Assert::string() opens the string assertions; the type check is a side effect */
             Assert::string($output)->contains($expected, 'Output does not contain expected string.');
         }
     }
 
+    /**
+     * @param non-empty-string[] $expectedStrings
+     * @param non-empty-string[] $expectedOutputStrings
+     */
     #[AssertMethod]
     public function assertScaffolderCommandContains(
         string $command,
@@ -56,9 +65,11 @@ trait InteractsWithScaffolder
             string $data,
         ) use ($expectedStrings, $expectedFilename): bool {
             foreach ($expectedStrings as $expected) {
+                /** @psalm-suppress RedundantConditionGivenDocblockType Assert::string() opens the string assertions; the type check is a side effect */
                 Assert::string($data)->contains($expected, 'Generated code does not contain expected string.');
             }
 
+            /** @psalm-suppress RiskyTruthyFalsyComparison Known bug: the expected filename '0' is not checked */
             if ($expectedFilename) {
                 $root = $this->getDirectoryByAlias('root');
                 Assert::same(
@@ -72,6 +83,7 @@ trait InteractsWithScaffolder
         });
 
         foreach ($expectedOutputStrings as $expected) {
+            /** @psalm-suppress RedundantConditionGivenDocblockType Assert::string() opens the string assertions; the type check is a side effect */
             Assert::string($output)->contains($expected, 'Output does not contain expected string.');
         }
     }

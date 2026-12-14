@@ -14,16 +14,19 @@ class Token implements TokenInterface
         private readonly ?\DateTimeInterface $expiresAt = null,
     ) {}
 
+    #[\Override]
     public function getID(): string
     {
         return $this->id;
     }
 
+    #[\Override]
     public function getExpiresAt(): ?\DateTimeInterface
     {
         return $this->expiresAt;
     }
 
+    #[\Override]
     public function getPayload(): array
     {
         return $this->payload;

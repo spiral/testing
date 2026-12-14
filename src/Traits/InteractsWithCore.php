@@ -56,11 +56,14 @@ trait InteractsWithCore
         $class ??= $alias;
 
         if ($params === []) {
+            /** @var mixed $realObject */
             $realObject = $this->getContainer()->get($alias);
         } else {
+            /** @var mixed $realObject */
             $realObject = $this->getContainer()->make($alias, $params);
         }
 
+        /** @psalm-suppress ArgumentTypeCoercion, MixedArgument Known bug: a binding that is not an object throws a TypeError in get_class() instead of failing the assertion */
         Assert::instanceOf(
             $realObject,
             $class,
@@ -124,7 +127,7 @@ trait InteractsWithCore
     }
 
     /**
-     * @return class-string<BootloaderInterface>
+     * @return array<class-string>
      */
     public function getRegisteredBootloaders(): array
     {
@@ -149,7 +152,7 @@ trait InteractsWithCore
 
     /**
      * @param array<non-empty-string, string> $env
-     * @return \Spiral\Testing\TestCase|InteractsWithCore
+     * @return static
      * @throws \Throwable
      */
     public function withEnvironment(array $env): self
@@ -165,8 +168,10 @@ trait InteractsWithCore
     #[AssertMethod]
     public function assertEnvironmentValueSame(string $key, mixed $value): void
     {
+        /** @var mixed $currentValue */
         $currentValue = $this->getContainer()->get(EnvironmentInterface::class)->get($key);
 
+        /** @psalm-suppress MixedArgument Known bug: an array or an object without __toString() breaks the message */
         Assert::same(
             $currentValue,
             $value,

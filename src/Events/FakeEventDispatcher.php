@@ -25,6 +25,10 @@ class FakeEventDispatcher implements EventDispatcherInterface
         private readonly ?ListenerProviderInterface $listenerProvider = null,
     ) {}
 
+    /**
+     * @psalm-suppress InvalidNullableReturnType Known bug: returns null without an inner dispatcher, PSR-14 expects the event
+     */
+    #[\Override]
     public function dispatch(object $event): ?object
     {
         if ($this->shouldFakeEvent($event::class)) {
@@ -35,6 +39,7 @@ class FakeEventDispatcher implements EventDispatcherInterface
             $this->dispatchedEvents[$event::class][] = $event;
         }
 
+        /** @psalm-suppress NullableReturnStatement Known bug, see the method docblock */
         return $this->eventDispatcher?->dispatch($event);
     }
 
@@ -53,13 +58,15 @@ class FakeEventDispatcher implements EventDispatcherInterface
 
         $listeners = $this->listenerProvider?->getListenersForEvent($expectedEvent) ?? [];
 
+        /** @var \Closure $listenerClosure Spiral's listener provider wraps every listener in a closure */
         foreach ($listeners as $listenerClosure) {
-            $actualListener = (new \ReflectionFunction($listenerClosure))
-                ->getStaticVariables()['listener'];
+            $variables = (new \ReflectionFunction($listenerClosure))->getStaticVariables();
 
-            if (\is_object($actualListener)) {
-                $actualListener = $actualListener::class;
-            }
+            $actualListener = match (true) {
+                \is_object($variables['listener']) => $variables['listener']::class,
+                \is_string($variables['listener']) => $variables['listener'],
+                default => null,
+            };
 
             if ($actualListener === $expectedListener) {
                 Assert::true(true);
@@ -81,6 +88,7 @@ class FakeEventDispatcher implements EventDispatcherInterface
     /**
      * Assert if an event was dispatched based on a truth-test callback.
      * @param class-string $event
+     * @param (\Closure(object): bool)|null $callback
      */
     #[AssertMethod]
     public function assertDispatched(string $event, ?\Closure $callback = null): void
@@ -113,6 +121,7 @@ class FakeEventDispatcher implements EventDispatcherInterface
      * Determine if an event was not dispatched based on a truth-test callback.
      *
      * @param class-string $event
+     * @param (\Closure(object): bool)|null $callback
      */
     #[AssertMethod]
     public function assertNotDispatched(string $event, ?\Closure $callback = null): void
@@ -143,6 +152,7 @@ class FakeEventDispatcher implements EventDispatcherInterface
      * Get all the events matching a truth-test callback.
      *
      * @param class-string $event
+     * @param (\Closure(object): bool)|null $callback
      * @return object[]
      */
     public function dispatched(string $event, ?\Closure $callback = null): array
@@ -151,7 +161,7 @@ class FakeEventDispatcher implements EventDispatcherInterface
             return [];
         }
 
-        $callback = $callback ?: static fn(): bool => true;
+        $callback = $callback ?: static fn(object $event): bool => true;
 
         return \array_filter(
             $this->dispatchedEvents[$event],

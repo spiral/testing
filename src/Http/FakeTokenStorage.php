@@ -9,15 +9,18 @@ use Spiral\Auth\TokenStorageInterface;
 
 final class FakeTokenStorage implements TokenStorageInterface
 {
+    #[\Override]
     public function load(string $id): ?TokenInterface
     {
         return new Token($id, []);
     }
 
+    #[\Override]
     public function create(array $payload, ?\DateTimeInterface $expiresAt = null): TokenInterface
     {
         return new Token(uniqid(), $payload, $expiresAt);
     }
 
+    #[\Override]
     public function delete(TokenInterface $token): void {}
 }

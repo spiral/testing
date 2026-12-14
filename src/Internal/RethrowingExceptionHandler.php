@@ -22,15 +22,19 @@ final class RethrowingExceptionHandler implements ExceptionHandlerInterface, Exc
         $container->bind(ExceptionHandlerInterface::class, new self());
     }
 
+    #[\Override]
     public function register(): void {}
 
+    #[\Override]
     public function handleGlobalException(\Throwable $e): void {}
 
+    #[\Override]
     public function getRenderer(?string $format = null): ?ExceptionRendererInterface
     {
         return $this;
     }
 
+    #[\Override]
     public function render(
         \Throwable $exception,
         ?Verbosity $verbosity = Verbosity::BASIC,
@@ -39,11 +43,13 @@ final class RethrowingExceptionHandler implements ExceptionHandlerInterface, Exc
         throw $exception;
     }
 
+    #[\Override]
     public function canRender(string $format): bool
     {
         return true;
     }
 
+    #[\Override]
     public function report(\Throwable $exception): void
     {
         throw $exception;

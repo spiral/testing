@@ -17,6 +17,7 @@ final class FakeBucketFactory implements BucketFactoryInterface
         private readonly string $path,
     ) {}
 
+    #[\Override]
     public function createFromAdapter(
         FilesystemAdapter $adapter,
         ?string $name = null,
@@ -24,7 +25,7 @@ final class FakeBucketFactory implements BucketFactoryInterface
     ): BucketInterface {
         return new FakeBucket(
             new Filesystem(
-                new LocalFilesystemAdapter($this->path . '/' . $name),
+                new LocalFilesystemAdapter($this->path . '/' . ($name ?? '')),
             ),
             $name,
             $resolver,

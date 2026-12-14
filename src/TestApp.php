@@ -14,19 +14,28 @@ class TestApp extends AbstractKernel implements TestableKernelInterface
 {
     use Traits\TestableKernel;
 
-    // Framework specific bootloaders
+    /**
+     * Framework specific bootloaders
+     *
+     * @psalm-suppress InvalidClassConstantType The parent constant has no declared type, so Psalm holds it to its value
+     */
     protected const SYSTEM = [
         CoreBootloader::class,
         TokenizerBootloader::class,
     ];
 
-    // application specific bootloaders
+    /**
+     * Application specific bootloaders
+     *
+     * @var array<class-string<BootloaderInterface>>
+     */
     protected const APP = [];
 
+    /** @var array<int, class-string>|array<class-string, array<non-empty-string, mixed>>|null */
     protected ?array $bootloaders = null;
 
     /**
-     * @param array<class-string<BootloaderInterface>> $bootloaders
+     * @param array<int, class-string>|array<class-string, array<non-empty-string, mixed>> $bootloaders
      */
     public function withBootloaders(array $bootloaders): self
     {
@@ -35,6 +44,7 @@ class TestApp extends AbstractKernel implements TestableKernelInterface
         return $this;
     }
 
+    #[\Override]
     protected function defineBootloaders(): array
     {
         return $this->bootloaders !== null
@@ -45,6 +55,7 @@ class TestApp extends AbstractKernel implements TestableKernelInterface
     /**
      * Each application can define it's own boot sequence.
      */
+    #[\Override]
     protected function bootstrap(): void
     {
         $this->bootloader->bootload(static::APP);
@@ -63,7 +74,9 @@ class TestApp extends AbstractKernel implements TestableKernelInterface
      *     config: string,
      *     resources: string,
      * }|array<non-empty-string, string>
+     * @psalm-suppress MoreSpecificImplementedParamType AbstractKernel declares a plain array, the kernel always gets a name to path map
      */
+    #[\Override]
     protected function mapDirectories(array $directories): array
     {
         if (! isset($directories['root'])) {

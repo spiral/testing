@@ -13,6 +13,7 @@ final class FakeActorProvider implements ActorProviderInterface
         private readonly object $actor,
     ) {}
 
+    #[\Override]
     public function getActor(TokenInterface $token): ?object
     {
         return $this->actor;
