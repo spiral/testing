@@ -15,8 +15,8 @@ use Testo\Common\Attribute\AssertMethod;
 /**
  * @psalm-type TJob = array{
  *     name: string,
- *     payload: array,
- *     options: Options,
+ *     payload: mixed,
+ *     options: OptionsInterface,
  *     handler: ?\Spiral\Queue\HandlerInterface
  * }
  */
@@ -25,11 +25,7 @@ class FakeQueue implements QueueInterface
     use QueueTrait;
 
     /**
-     * @var array<non-empty-string, array<int, array{
-     *     name: string,
-     *     payload: array<string, mixed>,
-     *     options: OptionsInterface
-     * }>>
+     * @var array<string, list<TJob>>
      */
     private array $jobs = [];
 
@@ -144,8 +140,8 @@ class FakeQueue implements QueueInterface
             return true;
         };
 
-        return \array_filter($jobs, static function (array $data) use ($callback) {
-            return $callback($data);
-        });
+        return \array_values(\array_filter($jobs, static function (array $data) use ($callback): bool {
+            return (bool) $callback($data);
+        }));
     }
 }

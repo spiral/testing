@@ -104,8 +104,8 @@ class FakeMailer implements MailerInterface
             return true;
         };
 
-        return \array_filter($messages, static function (MessageInterface $msg) use ($callback) {
-            return $callback($msg);
+        return \array_filter($messages, static function (MessageInterface $msg) use ($callback): bool {
+            return (bool) $callback($msg);
         });
     }
 }
