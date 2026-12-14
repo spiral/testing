@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Spiral\Testing\Tests\Http;
 
+use Nyholm\Psr7\Response;
+use Spiral\Testing\Http\TestResponse;
 use Spiral\Testing\Tests\TestCase;
+use Testo\Assert\State\Assertion\AssertionException;
+use Testo\Expect;
 use Testo\Test;
 
 final class ResponseStatusesTest extends TestCase
@@ -63,5 +67,33 @@ final class ResponseStatusesTest extends TestCase
         $response = $this->fakeHttp()->get('/status/422');
         $response->assertUnprocessable();
         $response->assertStatus(422);
+    }
+
+    #[Test]
+    public function testGetWithStatusNoContent(): void
+    {
+        $this->fakeHttp()->get('/status/204')->assertNoContent();
+    }
+
+    #[Test]
+    public function testNoContentFailsWhenBodyWasWritten(): void
+    {
+        $response = new Response(204);
+        $response->getBody()->write('not empty');
+
+        Expect::exception(AssertionException::class)->withMessageContaining('Response content should be empty.');
+
+        (new TestResponse($response))->assertNoContent();
+    }
+
+    #[Test]
+    public function testNoContentFailsWhenBodyWasAlreadyRead(): void
+    {
+        $response = new TestResponse(new Response(204, [], 'not empty'));
+        $response->assertBodySame('not empty');
+
+        Expect::exception(AssertionException::class)->withMessageContaining('Response content should be empty.');
+
+        $response->assertNoContent();
     }
 }
