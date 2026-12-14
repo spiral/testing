@@ -113,6 +113,19 @@ final class EventDispatcherTest extends TestCase
     }
 
     #[Test]
+    public function testCallbackResultIsCastToBool(): void
+    {
+        $dispatcher = new FakeEventDispatcher();
+        $event = new SomeEvent(100);
+        $dispatcher->dispatch($event);
+
+        $events = $dispatcher->dispatched(SomeEvent::class, static fn(SomeEvent $event): ?int => $event->someParam);
+
+        Assert::same($events, [$event]);
+        $dispatcher->assertNotDispatched(SomeEvent::class, static fn(SomeEvent $event): ?int => null);
+    }
+
+    #[Test]
     public function testAssertListeningSomeEvent(): void
     {
         $this->http->get('/dispatch/some');

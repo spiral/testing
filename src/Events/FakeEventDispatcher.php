@@ -12,7 +12,7 @@ use Testo\Common\Attribute\AssertMethod;
 class FakeEventDispatcher implements EventDispatcherInterface
 {
     /**
-     * @var array<class-string, object[]>
+     * @var array<class-string, list<object>>
      */
     private array $dispatchedEvents = [];
 
@@ -83,8 +83,10 @@ class FakeEventDispatcher implements EventDispatcherInterface
 
     /**
      * Assert if an event was dispatched based on a truth-test callback.
-     * @param class-string $event
-     * @param (\Closure(object): bool)|null $callback
+     *
+     * @template T of object
+     * @param class-string<T> $event
+     * @param (\Closure(T): mixed)|null $callback
      */
     #[AssertMethod]
     public function assertDispatched(string $event, ?\Closure $callback = null): void
@@ -116,8 +118,9 @@ class FakeEventDispatcher implements EventDispatcherInterface
     /**
      * Determine if an event was not dispatched based on a truth-test callback.
      *
-     * @param class-string $event
-     * @param (\Closure(object): bool)|null $callback
+     * @template T of object
+     * @param class-string<T> $event
+     * @param (\Closure(T): mixed)|null $callback
      */
     #[AssertMethod]
     public function assertNotDispatched(string $event, ?\Closure $callback = null): void
@@ -147,9 +150,10 @@ class FakeEventDispatcher implements EventDispatcherInterface
     /**
      * Get all the events matching a truth-test callback.
      *
-     * @param class-string $event
-     * @param (\Closure(object): bool)|null $callback
-     * @return list<object>
+     * @template T of object
+     * @param class-string<T> $event
+     * @param (\Closure(T): mixed)|null $callback
+     * @return list<T>
      */
     public function dispatched(string $event, ?\Closure $callback = null): array
     {
@@ -157,11 +161,16 @@ class FakeEventDispatcher implements EventDispatcherInterface
             return [];
         }
 
-        $callback = $callback ?: static fn(object $event): bool => true;
+        /** @var list<T> $events */
+        $events = $this->dispatchedEvents[$event];
+
+        if ($callback === null) {
+            return $events;
+        }
 
         return \array_values(\array_filter(
-            $this->dispatchedEvents[$event],
-            static fn(object $event): bool => $callback($event),
+            $events,
+            static fn(object $event): bool => (bool) $callback($event),
         ));
     }
 
