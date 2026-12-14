@@ -15,7 +15,7 @@ class FakeMailer implements MailerInterface
     private array $messages = [];
 
     /**
-     * @return MessageInterface[]
+     * @return list<MessageInterface>
      */
     #[AssertMethod]
     public function assertSent(string $message, ?\Closure $callback = null): array
@@ -43,7 +43,7 @@ class FakeMailer implements MailerInterface
     }
 
     /**
-     * @return MessageInterface[]
+     * @return list<MessageInterface>
      */
     #[AssertMethod]
     public function assertSentTimes(string $message, int $times = 1): array
@@ -97,7 +97,7 @@ class FakeMailer implements MailerInterface
     }
 
     /**
-     * @return MessageInterface[]
+     * @return list<MessageInterface>
      */
     private function filterMessages(string $type, ?\Closure $callback = null): array
     {
@@ -109,8 +109,8 @@ class FakeMailer implements MailerInterface
             return true;
         };
 
-        return \array_filter($messages, static function (MessageInterface $msg) use ($callback): bool {
+        return \array_values(\array_filter($messages, static function (MessageInterface $msg) use ($callback): bool {
             return (bool) $callback($msg);
-        });
+        }));
     }
 }

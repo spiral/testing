@@ -149,7 +149,7 @@ class FakeEventDispatcher implements EventDispatcherInterface
      *
      * @param class-string $event
      * @param (\Closure(object): bool)|null $callback
-     * @return object[]
+     * @return list<object>
      */
     public function dispatched(string $event, ?\Closure $callback = null): array
     {
@@ -159,10 +159,10 @@ class FakeEventDispatcher implements EventDispatcherInterface
 
         $callback = $callback ?: static fn(object $event): bool => true;
 
-        return \array_filter(
+        return \array_values(\array_filter(
             $this->dispatchedEvents[$event],
             static fn(object $event): bool => $callback($event),
-        );
+        ));
     }
 
     /**
