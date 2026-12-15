@@ -25,11 +25,12 @@ trait InteractsWithViews
     }
 
     /**
+     * Renders the view without checking its contents when no strings are provided.
+     *
      * @param non-empty-string[]|non-empty-string $strings
-     * @psalm-suppress InvalidParamDefault Known bug: the default '' is an empty needle, which Testo rejects
      */
     #[AssertMethod]
-    public function assertViewContains(string $path, array $data = [], array|string $strings = ''): void
+    public function assertViewContains(string $path, array $data = [], array|string $strings = []): void
     {
         $result = $this->getViews()->render($path, $data);
 
@@ -40,11 +41,12 @@ trait InteractsWithViews
     }
 
     /**
+     * Renders the view without checking its contents when no strings are provided.
+     *
      * @param non-empty-string[]|non-empty-string $strings
-     * @psalm-suppress InvalidParamDefault Known bug: the default '' is an empty needle, which Testo rejects
      */
     #[AssertMethod]
-    public function assertViewNotContains(string $path, array $data = [], array|string $strings = ''): void
+    public function assertViewNotContains(string $path, array $data = [], array|string $strings = []): void
     {
         $result = $this->getViews()->render($path, $data);
 
