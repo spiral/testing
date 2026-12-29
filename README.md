@@ -139,6 +139,9 @@ final readonly class TransactionInterceptor implements TestRunInterceptor
 Between `CONFIGURE` and `BOOT` an interceptor still adds env and boot callbacks to the `AppContext`; from `SCOPED` on
 the container it hands out is the scoped one.
 
+The application boots inside Testo's coverage window, so each test gets credit for the bootloader `init()` and `boot()`
+calls it runs. Use the `Stage` constants for interceptor orders, as the numeric priorities depend on the Testo version.
+
 ## Spiral package testing
 
 There are some differences between app and package testing. One of them: a package has no application and bootloaders of its own.

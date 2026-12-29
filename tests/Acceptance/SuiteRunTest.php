@@ -6,6 +6,7 @@ namespace Spiral\Testing\Tests\Acceptance;
 
 use Spiral\Testing\Tests\Acceptance\Support\TestoRun;
 use Testo\Assert;
+use Testo\Core\Exception\SkipTest;
 use Testo\Lifecycle\AfterTest;
 use Testo\Lifecycle\BeforeTest;
 use Testo\Test;
@@ -31,6 +32,21 @@ final class SuiteRunTest
             ->contains('registersBootloaders')
             ->contains('servesRoutes')
             ->contains('runsWithoutApplication');
+    }
+
+    public function bootloaderCoverageBelongsToEachTestThatBootsTheApp(): void
+    {
+        $run = TestoRun::suite('Passing', $this->workDir, '--json', '--coverage-xml=coverage');
+
+        Assert::same($run->exitCode, 0);
+        $coverage = $this->workDir . '/coverage';
+        \is_dir($coverage) or throw new SkipTest('No coverage driver available to the fixture.');
+
+        # MiddlewareBootloader only runs during the automatic boot, before the test method.
+        Assert::string((string) \file_get_contents($coverage . '/tests/app/Bootloader/MiddlewareBootloader.php.xml'))
+            ->contains('::registersBootloaders')
+            ->contains('::servesRoutes')
+            ->notContains('::runsWithoutApplication');
     }
 
     public function failingAssertionFailsTheRun(): void
