@@ -451,7 +451,7 @@ class FakeHttp
     {
         $bindings = \array_merge($this->bindings, $bindings);
         if ($this->actor) {
-            $request = $request->withHeader(static::AUTH_TOKEN_HEADER_KEY, (string) \spl_object_id($this->actor));
+            $request = $request->withHeader(self::AUTH_TOKEN_HEADER_KEY, (string) \spl_object_id($this->actor));
 
             $bindings[ActorProviderInterface::class] = new FakeActorProvider($this->actor);
             $bindings[TokenStorageInterface::class] = new FakeTokenStorage();
@@ -509,7 +509,7 @@ class FakeHttp
     private function createFakeTransportRegistry(): TransportRegistry
     {
         $registry = new TransportRegistry();
-        $transport = new HeaderTransport(static::AUTH_TOKEN_HEADER_KEY);
+        $transport = new HeaderTransport(self::AUTH_TOKEN_HEADER_KEY);
 
         try {
             /** @var TransportRegistry $configured */

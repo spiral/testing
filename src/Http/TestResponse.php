@@ -208,7 +208,7 @@ final class TestResponse implements \Stringable
 
     public function isRedirect(): bool
     {
-        return \in_array($this->response->getStatusCode(), [201, 301, 302, 303, 307, 308]);
+        return \in_array($this->response->getStatusCode(), [201, 301, 302, 303, 307, 308], true);
     }
 
     public function getOriginalResponse(): ResponseInterface
