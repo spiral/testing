@@ -17,7 +17,7 @@ use Spiral\Testing\Tests\TestCase;
 final class EventDispatcherTest extends TestCase
 {
     private \Spiral\Testing\Http\FakeHttp $http;
-    private \Spiral\Testing\Events\FakeEventDispatcher $eventDispatcher;
+    private FakeEventDispatcher $eventDispatcher;
 
     public function testWithoutDispatcher(): void
     {
