@@ -36,11 +36,17 @@ trait InteractsWithConfig
         return $this->getConfigs()->getConfig($config);
     }
 
+    /**
+     * @return ConfiguratorInterface<object>
+     */
     public function getConfigurator(): ConfiguratorInterface
     {
         return $this->getContainer()->get(ConfiguratorInterface::class);
     }
 
+    /**
+     * @return ConfigsInterface<object>
+     */
     public function getConfigs(): ConfigsInterface
     {
         return $this->getContainer()->get(ConfigsInterface::class);

@@ -65,6 +65,9 @@ final readonly class AppInterceptor implements TestRunInterceptor
         }
     }
 
+    /**
+     * @param \ReflectionClass<object> $class
+     */
     private static function reportOverriddenHooks(\ReflectionClass $class, Deprecations $deprecations): void
     {
         foreach (['setUp' => 'BeforeTest', 'tearDown' => 'AfterTest'] as $hook => $attribute) {

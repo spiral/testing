@@ -59,7 +59,6 @@ final class AppContext
     {
         $context = new self($testCase, $deprecations);
         $bind = \Closure::bind(
-            /** @psalm-suppress InaccessibleProperty */
             static fn() => $testCase->appContext = $context,
             null,
             TestCase::class,
