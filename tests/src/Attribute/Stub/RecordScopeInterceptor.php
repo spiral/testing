@@ -7,6 +7,7 @@ namespace Spiral\Testing\Tests\Attribute\Stub;
 use Spiral\Core\Internal\Introspector;
 use Spiral\Testing\AppContext;
 use Spiral\Testing\Stage;
+use Testo\Assert;
 use Testo\Core\Context\TestInfo;
 use Testo\Core\Context\TestResult;
 use Testo\Pipeline\Attribute\InterceptorOptions;
@@ -22,6 +23,10 @@ final readonly class RecordScopeInterceptor implements TestRunInterceptor
         \assert($test instanceof RecordsScope);
         $test->recordInterceptorScopes(Introspector::scopeNames($context->getContainer()));
 
-        return $next($info);
+        $mocks = \Mockery::getContainer();
+        $result = $next($info);
+        Assert::same($mocks->getMocks(), [], 'Mockery must close before leaving the test scope.');
+
+        return $result;
     }
 }

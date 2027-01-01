@@ -8,7 +8,7 @@ use Testo\Application\Config\SuiteConfig;
 
 # One suite per scenario: the acceptance tests pick one with --suite.
 return new ApplicationConfig(
-    src: [__DIR__ . '/../../../src'],
+    src: [__DIR__ . '/../../../src', __DIR__ . '/../../app/Bootloader'],
     suites: \array_map(
         static fn(string $name): SuiteConfig => new SuiteConfig(name: $name, location: [__DIR__ . '/' . $name]),
         ['Passing', 'FailingAssertion', 'FailingFake', 'BootFailure', 'Attributes', 'Isolation', 'Deprecations'],

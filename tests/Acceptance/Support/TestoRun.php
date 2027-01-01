@@ -9,7 +9,6 @@ namespace Spiral\Testing\Tests\Acceptance\Support;
  */
 final readonly class TestoRun
 {
-    private const ROOT = __DIR__ . '/../../..';
     private const CONFIG = __DIR__ . '/../Fixture/testo.php';
 
     private function __construct(
@@ -24,12 +23,22 @@ final readonly class TestoRun
      */
     public static function suite(string $suite, string $workDir, string ...$options): self
     {
+        $root = \dirname(__DIR__, 3);
         $stdout = $workDir . '/stdout.txt';
         $stderr = $workDir . '/stderr.txt';
 
         # Files instead of pipes: reading one pipe to the end while the child fills the other deadlocks.
         $process = \proc_open(
-            [\PHP_BINARY, self::ROOT . '/vendor/bin/testo', '--config=' . self::CONFIG, '--suite=' . $suite, '--no-ansi', ...$options],
+            [
+                \PHP_BINARY,
+                # PCOV would otherwise look for sources in the temporary report directory.
+                '-dpcov.directory=' . $root,
+                $root . '/vendor/bin/testo',
+                '--config=' . self::CONFIG,
+                '--suite=' . $suite,
+                '--no-ansi',
+                ...$options,
+            ],
             [1 => ['file', $stdout, 'w'], 2 => ['file', $stderr, 'w']],
             $pipes,
             $workDir,
